@@ -62,6 +62,7 @@ class User extends Authenticatable
         'last_name',
         'email',
         'password',
+        'role_id', 'is_active', 'must_change_password',
     ];
 
     /**
@@ -81,6 +82,8 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'is_active' => 'boolean',
+        'must_change_password' => 'boolean',
     ];
 
     public function cart()
@@ -108,5 +111,42 @@ class User extends Authenticatable
     public function getAvatar(): string
     {
         return 'https://www.gravatar.com/avatar/' . md5($this->email);
+    }
+    public function role()
+    {
+        return $this->belongsTo(\App\Models\Role::class);
+    }
+
+    public function hasRole($roleName): bool
+    {
+    if (!$this->role) return false;
+       return is_array($roleName)
+        ? in_array($this->role->name, $roleName, true)
+        : $this->role->name === $roleName;
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+       return $this->role?->hasPermission($permission) ?? false;
+    }
+
+    public function isAdmin(): bool { return $this->hasRole('admin'); }
+    public function isKasir(): bool { return $this->hasRole('kasir'); }
+    public function isKitchenStaff(): bool
+    {
+        return $this->role?->isKitchenRole() && !$this->isAdmin();
+    }
+
+    public function handledCategoryIds()
+    {
+        return $this->role ? $this->role->categories()->pluck('categories.id') : collect();
+    }
+
+    public function defaultRoute(): string
+    {
+        if ($this->isAdmin()) return route('home');
+        if ($this->isKasir()) return route('cart.index');
+        if ($this->isKitchenStaff()) return route('kitchen.index');
+        return route('home');
     }
 }

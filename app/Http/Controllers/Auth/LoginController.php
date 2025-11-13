@@ -4,47 +4,45 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
 
 class LoginController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Login Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles authenticating users for the application and
-    | redirecting them to your home screen. The controller uses a trait
-    | to conveniently provide its functionality to your applications.
-    |
-    */
-
     use AuthenticatesUsers;
 
     /**
-     * Where to redirect users after login.
+     * Default redirect path (fallback).
      */
-    protected string $redirectTo = '/admin';
+    protected $redirectTo = '/admin';
 
-
-    public function redirectPath(): string
-    {
-        if (method_exists($this, 'redirectTo')) {
-            return $this->redirectTo();
-        }
-
-        return $this->redirectTo;
-    }
-
-
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
-        $this->middleware('auth')->only('logout');
     }
 
+    /**
+     * Override: tentukan redirect path BERDASARKAN role user yang baru login.
+     * Method ini dipanggil oleh trait AuthenticatesUsers setelah login sukses.
+     */
+    public function redirectTo()
+    {
+        $user = auth()->user();
+
+        if (!$user) {
+            return '/admin';
+        }
+
+        // Cek user aktif
+        if (isset($user->is_active) && !$user->is_active) {
+            auth()->logout();
+            return route('login');
+        }
+
+        // Pakai defaultRoute() dari User model
+        if (method_exists($user, 'defaultRoute')) {
+            return $user->defaultRoute();
+        }
+
+        return '/admin';
+    }
 }

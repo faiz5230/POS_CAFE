@@ -35,12 +35,20 @@ class OrderItem extends Model
         'price',
         'quantity',
         'product_id',
-        'order_id'
+        'order_id',
+         'notes',
+        'kitchen_status',
+        'kitchen_started_at',
+        'kitchen_ready_at',
+        'served_at',
     ];
 
     protected $casts = [
         'price' => 'float',
         'quantity' => 'integer',
+        'kitchen_started_at' => 'datetime',
+        'kitchen_ready_at'   => 'datetime',
+        'served_at'          => 'datetime',
     ];
 
     /**

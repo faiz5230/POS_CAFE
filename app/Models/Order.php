@@ -40,8 +40,24 @@ class Order extends Model
     use HasFactory;
 
     protected $fillable = [
-        'customer_id',
-        'user_id'
+    'customer_id',
+    'table_id',           // ← tambahkan
+    'order_type',         // ← tambahkan
+    'kitchen_status',     // ← tambahkan
+    'kitchen_started_at', // ← tambahkan
+    'kitchen_ready_at',   // ← tambahkan
+    'served_at',          // ← tambahkan
+    'tax', 'discount', 'total',
+        'paid_at',
+        'paid_by',
+        'payment_method',
+    ];
+	protected $casts = [
+    'kitchen_started_at' => 'datetime',
+    'kitchen_ready_at'   => 'datetime',
+    'served_at'          => 'datetime',
+    // ... casts lain yang sudah ada
+        'paid_at' => 'datetime',
     ];
 
     /**
@@ -96,6 +112,10 @@ class Order extends Model
         }
         return (float) $this->items()->sum('price');
     }
+	public function table()
+	{
+    return $this->belongsTo(\App\Models\Table::class);
+	}
 
     /**
      * Get formatted total.

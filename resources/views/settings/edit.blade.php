@@ -6,7 +6,7 @@
 @section('content')
 <div class="card">
     <div class="card-body">
-        <form action="{{ route('settings.store') }}" method="post">
+        <form action="{{ route('admin.settings.update') }}" method="post">
             @csrf
 
             <div class="form-group">

@@ -21,6 +21,7 @@
     <!-- <link href="{{ asset('css/app.css') }}" rel="stylesheet"> -->
     <!-- Scripts -->
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+	@stack('styles')
 </head>
 
 <body>
@@ -53,21 +54,23 @@
                         </li>
                         @endif
                         @else
-                        <li class="nav-item dropdown">
-                            <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                {{ Auth::user()->getFullname() }} <span class="caret"></span>
+                        <li class="nav-item d-flex align-items-center mr-3">
+                            <span class="text-muted" style="font-size:13px;">
+                                <i class="fas fa-user-circle"></i> {{ Auth::user()->getFullname() }}
+                                @if(Auth::user()->role)
+                                    <small style="opacity:0.7;">· {{ Auth::user()->role->display_name }}</small>
+                                @endif
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"
+                               style="color:#d32f2f; font-weight:600;"
+                               onclick="event.preventDefault(); if(confirm('Logout sekarang?')) document.getElementById('logout-form').submit();">
+                                <i class="fas fa-sign-out-alt"></i> Logout
                             </a>
-
-                            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown">
-                                <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
-                                                     document.getElementById('logout-form').submit();">
-                                    {{ __('Logout') }}
-                                </a>
-
-                                <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-                                    @csrf
-                                </form>
-                            </div>
+                            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
+                                @csrf
+                            </form>
                         </li>
                         @endguest
                     </ul>

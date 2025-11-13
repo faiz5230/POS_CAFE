@@ -22,15 +22,23 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $products = Product::query()
-            ->search($request->search)
-            ->latest()
-            ->paginate(10);
+    $products = Product::query()
+        ->with('category')
+        ->search($request->search)
+        ->when($request->filled('category'), function ($q) use ($request) {
+            $request->input('category') === 'uncategorized'
+                ? $q->whereNull('category_id')
+                : $q->whereHas('category', fn($qq) => $qq->where('slug', $request->input('category')));
+        })
+        ->latest()
+        ->paginate(10);
 
-        return $request->wantsJson()
-            ? response()->json($products)
-            : view('products.index', ['products' => $products]);
-    }
+    $categories = \App\Models\Category::active()->ordered()->get();
+
+    return $request->wantsJson()
+        ? response()->json($products)
+        : view('products.index', compact('products', 'categories'));
+     }
 
 
     /**

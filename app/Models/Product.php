@@ -53,10 +53,12 @@ class Product extends Model
 
     protected $fillable = [
         'name',
+        'category_id',
         'description',
         'image',
         'barcode',
         'price',
+        'purchase_price',
         'quantity',
         'status'
     ];
@@ -79,4 +81,12 @@ class Product extends Model
 
         return asset('images/img-placeholder.jpg');
     }
+    public function category()
+    {
+        return $this->belongsTo(\App\Models\Category::class);
+    }
+    public function recipeItems()
+     {
+        return $this->hasMany(\App\Models\RecipeItem::class);
+     }
 }
