@@ -57,7 +57,7 @@
                 @else
                   <small>
                     @foreach($p->recipeItems as $r)
-                      {{ $r->supplierItem->name ?? '?' }} ({{ rtrim(rtrim(number_format($r->quantity, 4, '.', ','), '0'), '.') }} {{ $r->supplierItem->unit ?? '' }})@if(!$loop->last), @endif
+                      {{ $r->supplierItem->name ?? '?' }} ({{ rtrim(rtrim(number_format($r->quantity, 4, '.', ','), '0'), '.') }} {{ $r->unit_input ?? ($r->supplierItem->unit ?? '') }})@if(!$loop->last), @endif
                     @endforeach
                   </small>
                 @endif
