@@ -42,6 +42,13 @@ class Table extends Model
     /**
      * URL untuk QR code yang akan diprint dan ditempel di meja.
      */
+    /** Nomor tampilan ("Meja {number}"): diambil dari nama, mis. "Meja 4" → "4", atau kode meja. */
+    public function getNumberAttribute(): string
+    {
+        $n = trim(preg_replace('/^meja\s*/i', '', (string) $this->name));
+        return $n !== '' ? $n : (string) $this->code;
+    }
+
     public function getSelfOrderUrlAttribute(): string
     {
         return url("/order/{$this->qr_token}");
