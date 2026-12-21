@@ -1,41 +1,33 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>@yield('title')</title>
-    <!-- Tell the browser to be responsive to screen width -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- Ionicons -->
-    <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
-    <!-- <link rel="stylesheet" href="{{ asset('css/app.css') }}"> -->
-    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+    <title>@yield('title', 'Masuk') · {{ config('app.name') }}</title>
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     @yield('css')
 </head>
-
-<body class="hold-transition login-page">
-    <div class="login-box">
-        <div class="login-logo">
-            <a href="../../index2.html">{{ config('app.name') }}</a>
-        </div>
-        <!-- /.login-logo -->
-        <div class="card">
-            <div class="card-body login-card-body">
+<body class="auth-page">
+    <main class="auth-split">
+        <section class="auth-hero">
+            <div class="auth-brand"><span class="brand-mark"><i class="fas fa-mug-hot"></i></span>{{ config('app.name') }}</div>
+            <div class="auth-hero-copy">
+                <h1>Pesanan masuk, dapur bergerak, stok ikut berkurang.</h1>
+                <p>Kasir, layar dapur, pesan dari meja lewat QR, dan stok bahan berdasarkan resep, dalam satu aplikasi.</p>
+            </div>
+            <ul class="auth-receipt" aria-label="Contoh struk">
+                <li><span>2× Es Kopi Susu Gula Aren</span><b>36.000</b></li>
+                <li><span>1× Tiramisu Classic</span><b>28.000</b></li>
+                <li><span>1× Matcha Latte</span><b>25.000</b></li>
+                <li class="total"><span>Total · Meja 4 · QRIS</span><b>Rp 89.000</b></li>
+            </ul>
+        </section>
+        <section class="auth-form">
+            <div class="auth-card">
                 @yield('content')
             </div>
-            <!-- /.login-card-body -->
-        </div>
-    </div>
-    <!-- /.login-box -->
-
-    <!-- jQuery -->
-    <!-- <script src="{{ asset('js/app.js') }}"></script> -->
-
+        </section>
+    </main>
     @yield('js')
-
 </body>
-
 </html>

@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'redirect.role' => \App\Http\Middleware\RedirectByRole::class,
             'locale'     => \App\Http\Middleware\SetLocale::class,
         ]);
+        $middleware->web(append: [\App\Http\Middleware\DemoGuard::class]);
+        $middleware->trustProxies(at: '*'); // di belakang Cloudflare Tunnel
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

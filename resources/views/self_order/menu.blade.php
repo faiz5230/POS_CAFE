@@ -13,7 +13,7 @@
 
 @if($hasActiveOrders)
     <a href="{{ route('self_order.tracking', $table->qr_token) }}"
-       style="background: linear-gradient(135deg, #1976D2, #42a5f5); color:#fff; padding: 14px 16px; border-radius: 12px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; box-shadow: 0 3px 10px rgba(25, 118, 210, 0.25);">
+       style="background: linear-gradient(135deg, #3a2f28, #1d1714); color:#fff; padding: 14px 16px; border-radius: 12px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; box-shadow: 0 3px 10px rgba(29, 23, 20, 0.25);">
         <div style="font-size: 28px; background: rgba(255,255,255,0.2); width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
             📋
         </div>
@@ -38,7 +38,7 @@
   .container, .main-content { max-width: 600px; margin: 0 auto; padding: 12px; }
 
   .welcome-card {
-    background: linear-gradient(135deg, #2E7D32, #1B5E20);
+    background: linear-gradient(135deg, #1d1714, #000000);
     color: #fff;
     padding: 16px 18px;
     border-radius: 14px;
@@ -87,7 +87,7 @@
     background: #f0f2f5; padding: 2px 8px; border-radius: 10px;
   }
   .cat-chevron {
-    color: #2E7D32;
+    color: #1d1714;
     font-size: 22px;
     font-weight: bold;
     line-height: 1;
@@ -119,7 +119,7 @@
     width: 52px;
     height: 52px;
     border-radius: 50%;
-    background: #E8F5E9;
+    background: #fdf0d8;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -140,7 +140,7 @@
     min-height: 28px; width: 100%;
   }
   .product-price {
-    font-size: 11px; font-weight: 700; color: #2E7D32;
+    font-size: 11px; font-weight: 700; color: #1d1714;
   }
 
   .stock-dot {
@@ -157,7 +157,7 @@
   .cart-fab {
     position: fixed; bottom: 16px; left: 12px; right: 12px;
     max-width: 576px; margin: 0 auto;
-    background: #2E7D32; color: #fff;
+    background: #1d1714; color: #fff;
     padding: 14px 20px; border-radius: 12px;
     display: flex; align-items: center; justify-content: space-between;
     text-decoration: none !important;

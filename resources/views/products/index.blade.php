@@ -31,9 +31,9 @@
                 <tr>
                     <td>{{$product->id}}</td>
                     <td>{{$product->name}}</td>
-                    <td><img class="product-img" src="{{ Storage::url($product->image) }}" alt=""></td>
+                    <td>@if($product->image)<img class="product-img" src="{{ Storage::url($product->image) }}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:10px">@else<span class="thumb-tile" style="--tone: {{ $product->category->color ?? '#a1887f' }}"><i class="fas fa-mug-hot"></i></span>@endif</td>
                     <td>{{$product->barcode}}</td>
-                    <td>{{$product->price}}</td>
+                    <td class="text-nowrap">Rp {{ number_format($product->price, 0, ',', '.') }}</td>
                     <td>{{$product->quantity}}</td>
                     <td>
                         <span class="right badge badge-{{ $product->status ? 'success' : 'danger' }}">{{$product->status ? __('common.Active') : __('common.Inactive') }}</span>

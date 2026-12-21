@@ -55,6 +55,12 @@ class Supplier extends Model
     /**
      * Get the supplier's full name.
      */
+    /** Nama tampilan (dipakai modul pembelian & master bahan). */
+    public function getNameAttribute(): string
+    {
+        return trim($this->first_name . ' ' . $this->last_name);
+    }
+
     public function getFullNameAttribute(): string
     {
         return "{$this->first_name} {$this->last_name}";

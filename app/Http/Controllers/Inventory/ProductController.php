@@ -31,7 +31,7 @@ class ProductController extends Controller
                 : $q->whereHas('category', fn($qq) => $qq->where('slug', $request->input('category')));
         })
         ->latest()
-        ->paginate(10);
+        ->paginate($request->wantsJson() ? 500 : 10); // layar kasir memuat semua produk sekaligus
 
     $categories = \App\Models\Category::active()->ordered()->get();
 

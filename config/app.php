@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------
@@ -78,7 +78,10 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'id'),
+
+    // Mode demo publik: tombol masuk cepat, banner, dan aksi berbahaya dimatikan (lihat app/Http/Middleware/DemoGuard.php)
+    'demo' => (bool) env('DEMO_MODE', false),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

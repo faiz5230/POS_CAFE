@@ -13,7 +13,7 @@
 
   /* Header meja */
   .table-header {
-    background: linear-gradient(135deg, #1976D2, #42a5f5);
+    background: linear-gradient(135deg, #3a2f28, #1d1714);
     color: #fff;
     padding: 20px;
     border-radius: 14px;
@@ -126,7 +126,7 @@
   }
   .order-progress-bar {
     height: 100%;
-    background: linear-gradient(90deg, #4caf50, #66bb6a);
+    background: linear-gradient(90deg, #f4a62a, #f7bf5c);
     transition: width 0.5s ease;
   }
   .order-progress-text {
@@ -259,7 +259,7 @@
     color: #333;
   }
   .btn-add-order {
-    background: linear-gradient(135deg, #1976D2, #42a5f5);
+    background: linear-gradient(135deg, #3a2f28, #1d1714);
     color: #fff;
   }
 

@@ -49,7 +49,7 @@ trait ProductScopes
         )
             ->join('order_items', 'order_items.product_id', '=', 'products.id')
             ->groupBy('products.id')
-            ->having('total_sold', '>', 10)
+            ->having('total_sold', '>', 0)
             ->orderByDesc('total_sold')
             ->limit(10);
     }
@@ -68,7 +68,7 @@ trait ProductScopes
             ->whereYear('orders.created_at', now()->year)
             ->whereMonth('orders.created_at', now()->month)
             ->groupBy('products.id')
-            ->having('total_sold', '>', 500)
+            ->having('total_sold', '>', 0)
             ->orderByDesc('total_sold')
             ->limit(10);
     }
@@ -86,7 +86,7 @@ trait ProductScopes
             ->join('orders', 'orders.id', '=', 'order_items.order_id')
             ->where('orders.created_at', '>=', now()->subMonths(6))
             ->groupBy('products.id')
-            ->having('total_sold', '>', 1000)
+            ->having('total_sold', '>', 0)
             ->orderByDesc('total_sold')
             ->limit(10);
     }

@@ -178,3 +178,11 @@ Let customers scan a QR code to view the digital menu on their phones. This cont
 Khmernokor POS is your complete solution for managing restaurant operations—from order taking and kitchen coordination to payment and reporting.
 
 🔗 [Explore more at pos.khmernokor.com](https://pos.khmernokor.com)
+
+## Versi Indonesia & mode demo
+
+- Bahasa default Indonesia (`APP_LOCALE=id`), zona waktu `Asia/Jakarta`, format Rupiah.
+- Tampilan baru: kasir dengan kategori & dialog bayar (tunai/QRIS/debit + kembalian), dashboard penjualan, layar dapur model tiket, halaman masuk baru.
+- `DEMO_MODE=true` → tombol "Coba langsung sebagai" (Pemilik, Kasir, Barista, Dapur, Pelanggan di meja), banner demo, akun demo tidak bisa diganti sandinya/dihapus.
+- Data contoh "Kopi Senja" (30 hari transaksi, tutup kasir, resep, stok bahan): `php artisan migrate:fresh --force && php artisan db:seed --class=DemoSeeder --force`. Semua akun demo memakai sandi `demo1234`.
+- Reset harian: `deploy/demo/reset-demo.sh`; `php artisan demo:segarkan` menjaga pesanan aktif tetap "baru masuk".

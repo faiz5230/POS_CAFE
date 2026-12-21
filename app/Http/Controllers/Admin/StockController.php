@@ -121,8 +121,12 @@ class StockController extends Controller
             ->groupBy('date', 'type')
             ->get();
 
+        $lowStockItems = $lowStock;
+        $lowStockCount = $lowStock->count();
+        $outOfStockCount = SupplierItem::active()->where('current_stock', '<=', 0)->count();
+
         return view('admin.stock.dashboard', compact(
-            'totalItems', 'totalValue', 'lowStock', 'recentMovements', 'movements7Days'
+            'totalItems', 'totalValue', 'lowStock', 'lowStockItems', 'lowStockCount', 'outOfStockCount', 'recentMovements', 'movements7Days'
         ));
     }
 }

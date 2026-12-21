@@ -53,7 +53,7 @@ class SupplierItemController extends Controller
             'item' => new SupplierItem(['is_active' => true]),
             'categories' => SupplierCategory::active()->orderBy('sort_order')->get(),
             'subcategories' => SupplierSubcategory::active()->get(),
-            'suppliers' => Supplier::orderBy('name')->get(),
+            'suppliers' => Supplier::orderBy('first_name')->get(),
         ]);
     }
 
@@ -71,7 +71,7 @@ class SupplierItemController extends Controller
             'item' => $item,
             'categories' => SupplierCategory::active()->orderBy('sort_order')->get(),
             'subcategories' => SupplierSubcategory::active()->get(),
-            'suppliers' => Supplier::orderBy('name')->get(),
+            'suppliers' => Supplier::orderBy('first_name')->get(),
         ]);
     }
 
