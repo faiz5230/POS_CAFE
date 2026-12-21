@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Pelanggan',
+    'error_creating' => 'Maaf, pelanggan gagal dibuat.',
+    'success_creating' => 'Pelanggan berhasil dibuat.',
+    'error_updating' => 'Maaf, pelanggan gagal diperbarui.',
+    'success_updating' => 'Pelanggan berhasil diperbarui.',
+    'working' => 'Memproses...',
+    'Create_Customer' => 'Tambah pelanggan',
+    'First_Name' => 'Nama depan',
+    'Last_Name' => 'Nama belakang',
+    'Email' => 'Email',
+    'Phone' => 'Telepon',
+    'Address' => 'Alamat',
+    'Avatar' => 'Foto',
+    'Choose_file' => 'Pilih file',
+    'Update_Customer' => 'Perbarui pelanggan',
+    'Customer_List' => 'Daftar pelanggan',
+    'Add_Customer' => 'Tambah pelanggan',
+    'ID' => 'ID',
+    'sure' => 'Yakin?',
+    'really_delete' => 'Hapus pelanggan ini?',
+    'yes_delete' => 'Ya, hapus',
+    'No' => 'Batal',
+    'Actions' => 'Aksi',
+];

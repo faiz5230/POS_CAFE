@@ -61,7 +61,7 @@ class PurchaseController extends Controller
                 'status' => Purchase::STATUS_DRAFT,
             ]),
             'mode' => $mode,
-            'suppliers' => Supplier::orderBy('name')->get(),
+            'suppliers' => Supplier::orderBy('first_name')->get(),
             'categories' => SupplierCategory::active()->orderBy('sort_order')->get(),
             'items' => SupplierItem::active()->with('subcategory')->orderBy('name')->get(),
         ]);

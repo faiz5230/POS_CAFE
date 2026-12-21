@@ -1,228 +1,125 @@
 @extends('layouts.admin')
-@section('content-header', __('dashboard.title'))
+@section('title', 'Dashboard')
+@section('content-header', 'Halo, ' . auth()->user()->first_name)
+
+@php
+    $rp = fn ($v) => 'Rp ' . number_format($v, 0, ',', '.');
+    $maxDay = max(1, $days->max('value'));
+    $maxHour = max(1, $hourly->max('value'));
+    $maxTop = max(1, (int) ($top->max('qty') ?? 1));
+    $methodLabel = ['cash' => 'Tunai', 'qris' => 'QRIS', 'debit' => 'Debit', 'credit' => 'Kartu kredit', 'transfer' => 'Transfer'];
+    $methodTotal = max(1, $methods->sum());
+    $iconFor = ['coffee' => 'fa-mug-hot', 'drink' => 'fa-glass-water', 'food' => 'fa-bowl-food', 'dessert' => 'fa-cake-candles', 'snack' => 'fa-cookie-bite'];
+@endphp
+
+@section('content-actions')
+    @if($openOrders)
+        <a href="{{ Route::has('admin.tables.active.index') ? route('admin.tables.active.index') : route('orders.index') }}" class="btn btn-light"><i class="fas fa-bell-concierge mr-1"></i> {{ $openOrders }} pesanan belum dibayar</a>
+    @endif
+@endsection
+
 @section('content')
-<div class="container-fluid">
-   <div class="row">
-      <div class="col-lg-3 col-6">
-         <!-- small box -->
-         <div class="small-box bg-info">
-            <div class="inner">
-               <h3>{{$orders_count}}</h3>
-               <p>{{ __('dashboard.Orders_Count') }}</p>
+<div class="dash">
+    <div class="kpis">
+        <div class="kpi kpi-hero">
+            <span class="kpi-label">Pendapatan hari ini</span>
+            <span class="kpi-value">{{ $rp($todayRevenue) }}</span>
+            <span class="kpi-foot">
+                @if(!is_null($revenueChange))
+                    <span class="trend {{ $revenueChange >= 0 ? 'up' : 'down' }}"><i class="fas fa-arrow-{{ $revenueChange >= 0 ? 'up' : 'down' }}"></i> {{ abs($revenueChange) }}%</span> dibanding kemarin
+                @else
+                    Belum ada data kemarin
+                @endif
+            </span>
+        </div>
+        <div class="kpi"><span class="kpi-label">Pesanan hari ini</span><span class="kpi-value">{{ number_format($todayOrders, 0, ',', '.') }}</span><span class="kpi-foot">{{ $openOrders }} masih berjalan</span></div>
+        <div class="kpi"><span class="kpi-label">Rata-rata per pesanan</span><span class="kpi-value">{{ $rp($avgTicket) }}</span><span class="kpi-foot">30 hari terakhir</span></div>
+        <div class="kpi"><span class="kpi-label">Pendapatan 30 hari</span><span class="kpi-value">{{ $rp($monthRevenue) }}</span><span class="kpi-foot">{{ number_format($monthOrders, 0, ',', '.') }} pesanan · {{ $customersCount }} pelanggan terdaftar</span></div>
+    </div>
+
+    <div class="dash-grid">
+        <section class="card dash-chart">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">Pendapatan 14 hari</h3>
+                <span class="text-muted small">tertinggi {{ $rp($maxDay) }}</span>
             </div>
-            <div class="icon">
-               <i class="ion ion-bag"></i>
+            <div class="card-body">
+                <div class="bars">
+                    @foreach($days as $d)
+                        <div class="bar {{ $d['today'] ? 'is-today' : '' }}" title="{{ $d['label'] }}: {{ $rp($d['value']) }}">
+                            <span class="bar-fill" style="height: {{ max(2, round($d['value'] / $maxDay * 100)) }}%"></span>
+                            <span class="bar-label">{{ $d['label'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </div>
-            <a href="{{route('orders.index')}}" class="small-box-footer">{{ __('common.More_info') }} <i class="fas fa-arrow-circle-right"></i></a>
-         </div>
-      </div>
-      <!-- ./col -->
-      <div class="col-lg-3 col-6">
-         <!-- small box -->
-         <div class="small-box bg-success">
-            <div class="inner">
-               <h3>{{config('settings.currency_symbol')}} {{number_format($income, 2)}}</h3>
-               <p>{{ __('dashboard.Income') }}</p>
+        </section>
+
+        <section class="card">
+            <div class="card-header"><h3 class="card-title">Menu terlaris</h3></div>
+            <ul class="top-list">
+                @forelse($top as $i => $t)
+                    <li>
+                        <span class="top-icon" style="--tone: {{ $t->color ?? '#a1887f' }}"><i class="fas {{ $iconFor[$t->slug] ?? 'fa-utensils' }}"></i></span>
+                        <span class="top-main">
+                            <b>{{ $t->name }}</b>
+                            <span class="top-track"><span style="width: {{ round($t->qty / $maxTop * 100) }}%"></span></span>
+                        </span>
+                        <span class="top-num"><b>{{ number_format($t->qty, 0, ',', '.') }}</b><small>{{ $rp($t->revenue) }}</small></span>
+                    </li>
+                @empty
+                    <li class="text-muted">Belum ada penjualan.</li>
+                @endforelse
+            </ul>
+        </section>
+
+        <section class="card">
+            <div class="card-header"><h3 class="card-title">Jam ramai</h3></div>
+            <div class="card-body">
+                <div class="bars bars-sm">
+                    @foreach($hourly as $h)
+                        <div class="bar" title="Pukul {{ $h['label'] }}.00: {{ $h['value'] }} pesanan">
+                            <span class="bar-fill" style="height: {{ max(2, round($h['value'] / $maxHour * 100)) }}%"></span>
+                            <span class="bar-label">{{ $h['label'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </div>
-            <div class="icon">
-               <i class="ion ion-stats-bars"></i>
+        </section>
+
+        <section class="card">
+            <div class="card-header"><h3 class="card-title">Metode bayar</h3></div>
+            <div class="card-body">
+                <div class="stack">
+                    @foreach($methods as $m => $v)
+                        <span class="stack-{{ $loop->index }}" style="width: {{ $v / $methodTotal * 100 }}%"></span>
+                    @endforeach
+                </div>
+                <ul class="legend">
+                    @foreach($methods as $m => $v)
+                        <li><span class="dot stack-{{ $loop->index }}"></span>{{ $methodLabel[$m] ?? ucfirst($m) }}<b>{{ round($v / $methodTotal * 100) }}%</b></li>
+                    @endforeach
+                </ul>
             </div>
-            <a href="{{route('orders.index')}}" class="small-box-footer">{{ __('common.More_info') }} <i class="fas fa-arrow-circle-right"></i></a>
-         </div>
-      </div>
-      <!-- ./col -->
-      <div class="col-lg-3 col-6">
-         <!-- small box -->
-         <div class="small-box bg-danger">
-            <div class="inner">
-               <h3>{{config('settings.currency_symbol')}} {{number_format($income_today, 2)}}</h3>
-               <p>{{ __('dashboard.Income_Today') }}</p>
+        </section>
+
+        <section class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">Perlu diisi ulang</h3>
+                @if(Route::has('admin.stock.index') && auth()->user()->hasPermission('inventory.view'))<a href="{{ route('admin.stock.index') }}" class="small">Lihat stok</a>@endif
             </div>
-            <div class="icon">
-               <i class="ion ion-pie-graph"></i>
-            </div>
-            <a href="{{route('orders.index')}}" class="small-box-footer">{{ __('common.More_info') }} <i class="fas fa-arrow-circle-right"></i></a>
-         </div>
-      </div>
-      <!-- ./col -->
-      <div class="col-lg-3 col-6">
-         <!-- small box -->
-         <div class="small-box bg-warning">
-            <div class="inner">
-               <h3>{{$customers_count}}</h3>
-               <p>{{ __('dashboard.Customers_Count') }}</p>
-            </div>
-            <div class="icon">
-               <i class="ion ion-person-add"></i>
-            </div>
-            <a href="{{ route('customers.index') }}" class="small-box-footer">{{ __('common.More_info') }} <i class="fas fa-arrow-circle-right"></i></a>
-         </div>
-      </div>
-      <!-- ./col -->
-   </div>
-</div>
-<div class="container-fluid">
-   <div class="row">
-      <div class="col-6 my-2">
-         <h3>Low Stock Product</h3>
-         <section class="content">
-            <div class="card product-list">
-               <div class="card-body">
-                  <table class="table">
-                     <thead>
-                        <tr>
-                           <th>ID</th>
-                           <th>Name</th>
-                           <th>Image</th>
-                           <th>Barcode</th>
-                           <th>Price</th>
-                           <th>Quantity</th>
-                           <th>Status</th>
-                           <th>Updated At</th>
-                           <!-- <th>Actions</th> -->
-                        </tr>
-                     </thead>
-                     <tbody>
-                        @foreach ($low_stock_products as $product)
-                        <tr>
-                           <td>{{$product->id}}</td>
-                           <td>{{$product->name}}</td>
-                           <td><img class="product-img" src="{{ Storage::url($product->image) }}" alt=""></td>
-                           <td>{{$product->barcode}}</td>
-                           <td>{{$product->price}}</td>
-                           <td>{{$product->quantity}}</td>
-                           <td>
-                              <span class="right badge badge-{{ $product->status ? 'success' : 'danger' }}">{{$product->status ? __('common.Active') : __('common.Inactive') }}</span>
-                           </td>
-                           <td>{{$product->updated_at}}</td>
-                        </tr>
-                        @endforeach
-                     </tbody>
-                  </table>
-               </div>
-            </div>
-         </section>
-      </div>
-      <div class="col-6 my-2">
-         <h3>Hot Products</h3>
-         <section class="content">
-            <div class="card product-list">
-               <div class="card-body">
-                  <table class="table">
-                     <thead>
-                        <tr>
-                           <th>ID</th>
-                           <th>Name</th>
-                           <th>Image</th>
-                           <th>Barcode</th>
-                           <th>Price</th>
-                           <th>Quantity</th>
-                           <th>Status</th>
-                           <th>Updated At</th>
-                           <!-- <th>Actions</th> -->
-                        </tr>
-                     </thead>
-                     <tbody>
-                        @foreach ($current_month_products as $product)
-                        <tr>
-                           <td>{{$product->id}}</td>
-                           <td>{{$product->name}}</td>
-                           <td><img class="product-img" src="{{ Storage::url($product->image) }}" alt=""></td>
-                           <td>{{$product->barcode}}</td>
-                           <td>{{$product->price}}</td>
-                           <td>{{$product->quantity}}</td>
-                           <td>
-                              <span class="right badge badge-{{ $product->status ? 'success' : 'danger' }}">{{$product->status ? __('common.Active') : __('common.Inactive') }}</span>
-                           </td>
-                           <td>{{$product->updated_at}}</td>
-                        </tr>
-                        @endforeach
-                     </tbody>
-                  </table>
-               </div>
-            </div>
-         </section>
-      </div>
-      <div class="col-6 my-4">
-         <h3>Hot Products of the year</h3>
-         <section class="content">
-            <div class="card product-list">
-               <div class="card-body">
-                  <table class="table">
-                     <thead>
-                        <tr>
-                           <th>ID</th>
-                           <th>Name</th>
-                           <th>Image</th>
-                           <th>Barcode</th>
-                           <th>Price</th>
-                           <th>Quantity</th>
-                           <th>Status</th>
-                           <th>Updated At</th>
-                           <!-- <th>Actions</th> -->
-                        </tr>
-                     </thead>
-                     <tbody>
-                        @foreach ($past_months_products as $product)
-                        <tr>
-                           <td>{{$product->id}}</td>
-                           <td>{{$product->name}}</td>
-                           <td><img class="product-img" src="{{ Storage::url($product->image) }}" alt=""></td>
-                           <td>{{$product->barcode}}</td>
-                           <td>{{$product->price}}</td>
-                           <td>{{$product->quantity}}</td>
-                           <td>
-                              <span class="right badge badge-{{ $product->status ? 'success' : 'danger' }}">{{$product->status ? __('common.Active') : __('common.Inactive') }}</span>
-                           </td>
-                           <td>{{$product->updated_at}}</td>
-                        </tr>
-                        @endforeach
-                     </tbody>
-                  </table>
-               </div>
-            </div>
-         </section>
-      </div>
-      <div class="col-6 my-4">
-         <h3>Best Selling Products</h3>
-         <section class="content">
-            <div class="card product-list">
-               <div class="card-body">
-                  <table class="table">
-                     <thead>
-                        <tr>
-                           <th>ID</th>
-                           <th>Name</th>
-                           <th>Image</th>
-                           <th>Barcode</th>
-                           <th>Price</th>
-                           <th>Quantity</th>
-                           <th>Status</th>
-                           <th>Updated At</th>
-                           <!-- <th>Actions</th> -->
-                        </tr>
-                     </thead>
-                     <tbody>
-                        @foreach ($best_selling_products as $product)
-                        <tr>
-                           <td>{{$product->id}}</td>
-                           <td>{{$product->name}}</td>
-                           <td><img class="product-img" src="{{ Storage::url($product->image) }}" alt=""></td>
-                           <td>{{$product->barcode}}</td>
-                           <td>{{$product->price}}</td>
-                           <td>{{$product->quantity}}</td>
-                           <td>
-                              <span class="right badge badge-{{ $product->status ? 'success' : 'danger' }}">{{$product->status ? __('common.Active') : __('common.Inactive') }}</span>
-                           </td>
-                           <td>{{$product->updated_at}}</td>
-                        </tr>
-                        @endforeach
-                     </tbody>
-                  </table>
-               </div>
-            </div>
-         </section>
-      </div>
-   </div>
+            <ul class="restock">
+                @foreach($lowIngredients as $s)
+                    <li><span><b>{{ $s->name }}</b><small>bahan · min {{ rtrim(rtrim(number_format($s->min_stock, 2, ',', '.'), '0'), ',') }} {{ $s->unit }}</small></span><span class="badge badge-danger">{{ rtrim(rtrim(number_format($s->current_stock, 2, ',', '.'), '0'), ',') }} {{ $s->unit }}</span></li>
+                @endforeach
+                @foreach($lowProducts as $p)
+                    <li><span><b>{{ $p->name }}</b><small>stok menu</small></span><span class="badge badge-warning">{{ $p->quantity }} porsi</span></li>
+                @endforeach
+                @if($lowIngredients->isEmpty() && $lowProducts->isEmpty())
+                    <li class="text-muted"><span>Semua stok aman.</span></li>
+                @endif
+            </ul>
+        </section>
+    </div>
 </div>
 @endsection

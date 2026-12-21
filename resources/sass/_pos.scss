@@ -1,0 +1,102 @@
+// ---------- Layar kasir ----------
+.pos { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 1.25rem; align-items: start; }
+.pos-toolbar { display: flex; gap: .75rem; margin-bottom: .9rem; }
+.pos-search, .pos-barcode {
+    display: flex; align-items: center; gap: .6rem; background: #fff; border: 1px solid $line; border-radius: 14px; padding: 0 .9rem; height: 48px;
+    i { color: $ink-soft; }
+    input { border: 0; outline: 0; background: transparent; width: 100%; font-size: .95rem; color: $ink; }
+    &:focus-within { border-color: $crema; box-shadow: 0 0 0 4px rgba($crema, .18); }
+}
+.pos-search { flex: 1; }
+.pos-barcode { width: 200px; }
+.pos-chips { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; margin-bottom: 1rem; scrollbar-width: none; }
+.pos-chip {
+    flex: none; border: 1px solid $line; background: #fff; color: $ink; border-radius: 999px; padding: .5rem .95rem; font-weight: 600; font-size: .85rem; cursor: pointer;
+    span { color: $ink-soft; font-weight: 500; margin-left: .2rem; }
+    &.active { background: $roast-900; border-color: $roast-900; color: #fff; span { color: rgba(255, 255, 255, .6); } }
+}
+.pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: .85rem; }
+.pos-tile {
+    text-align: left; background: #fff; border: 1px solid $line; border-radius: 18px; padding: .55rem; cursor: pointer;
+    display: flex; flex-direction: column; gap: .5rem; transition: transform .1s, border-color .15s, box-shadow .15s;
+    &:hover { border-color: $crema; box-shadow: 0 12px 24px -16px rgba(31, 27, 24, .35); transform: translateY(-2px); }
+    &:active { transform: scale(.98); }
+    &.in-cart { border-color: $crema; box-shadow: 0 0 0 2px rgba($crema, .35); }
+    &.out { opacity: .45; cursor: not-allowed; }
+}
+.pos-tile-art {
+    position: relative; aspect-ratio: 4 / 3; border-radius: 13px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    background: color-mix(in srgb, var(--tone) 16%, #fff); color: var(--tone); font-size: 1.9rem;
+    img { width: 100%; height: 100%; object-fit: cover; }
+}
+.pos-tile-qty {
+    position: absolute; top: .4rem; right: .4rem; min-width: 26px; height: 26px; padding: 0 .4rem; border-radius: 999px;
+    background: $roast-900; color: $crema; font-size: .8rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
+}
+.pos-tile-name { font-weight: 700; font-size: .88rem; line-height: 1.25; padding: 0 .2rem; min-height: 2.2em; color: $ink; }
+.pos-tile-meta {
+    display: flex; justify-content: space-between; align-items: baseline; padding: 0 .2rem .15rem;
+    b { font-size: .9rem; font-variant-numeric: tabular-nums; }
+    small { color: $ink-soft; font-size: .72rem; }
+    small.low { color: $berry; font-weight: 700; }
+}
+.pos-empty { color: $ink-soft; grid-column: 1 / -1; padding: 2rem 0; text-align: center; }
+
+.pos-cart {
+    position: sticky; top: 80px; background: #fff; border: 1px solid $line; border-radius: 22px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; max-height: calc(100vh - 100px); overflow: hidden;
+}
+.pos-cart-head {
+    display: flex; justify-content: space-between; align-items: flex-start; padding: 1.15rem 1.25rem .5rem;
+    h2 { font-size: 1.15rem; font-weight: 800; margin: 0; letter-spacing: -.01em; }
+    small { color: $ink-soft; }
+}
+.pos-link { border: 0; background: none; color: $berry; font-weight: 600; font-size: .82rem; cursor: pointer; padding: .2rem; }
+.pos-customer {
+    margin: .4rem 1.25rem .75rem; display: flex; align-items: center; gap: .6rem; border: 1px solid $line; border-radius: 12px; padding: 0 .75rem; height: 42px; font-weight: 500 !important;
+    i { color: $ink-soft; }
+    select { border: 0; outline: 0; background: transparent; width: 100%; color: $ink; font-size: .88rem; }
+}
+.pos-lines {
+    list-style: none; margin: 0; padding: 0 1.25rem; overflow-y: auto; flex: 1; min-height: 180px;
+    li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name total" "step step"; gap: .4rem .75rem; padding: .75rem 0; border-bottom: 1px dashed $line; }
+}
+.pos-line-name { grid-area: name; b { display: block; font-size: .88rem; } small { color: $ink-soft; } }
+.pos-line-total { grid-area: total; font-weight: 700; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.pos-stepper {
+    grid-area: step; display: inline-flex; align-items: center; width: max-content; border: 1px solid $line; border-radius: 10px; overflow: hidden;
+    button { width: 32px; height: 30px; border: 0; background: #f7f4ee; color: $ink; cursor: pointer; font-size: .75rem; }
+    button:hover { background: #efe9df; }
+    input { width: 40px; height: 30px; border: 0; text-align: center; font-weight: 700; outline: 0; }
+}
+.pos-lines-empty { display: flex !important; flex-direction: column; align-items: center; gap: .6rem; color: $ink-soft; text-align: center; border: 0 !important; padding: 2.5rem 1rem !important; i { font-size: 1.8rem; color: #d8cfc2; } }
+.pos-total {
+    display: flex; justify-content: space-between; align-items: baseline; padding: 1rem 1.25rem .75rem; border-top: 1px solid $line;
+    span { color: $ink-soft; font-weight: 600; }
+    b { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+}
+.pos-pay {
+    margin: 0 1.25rem 1.25rem; height: 56px; border: 0; border-radius: 16px; background: $crema; color: $roast-900; font-weight: 800; font-size: 1.02rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: .6rem; transition: background .15s, transform .08s;
+    &:hover:not(:disabled) { background: $crema-600; }
+    &:active:not(:disabled) { transform: translateY(1px); }
+    &:disabled { background: #efe9df; color: #b5ab9e; cursor: not-allowed; }
+}
+// dialog bayar
+.pay-total { font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: .75rem; }
+.pay-quick { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.pay-chip { border: 1px solid $line; background: #fff; border-radius: 999px; padding: .45rem .9rem; font-weight: 600; cursor: pointer; }
+.pay-chip:hover { border-color: $crema; background: #fffaf0; }
+.pay-input { text-align: center; font-size: 1.3rem !important; font-weight: 700; border-radius: 12px !important; }
+.pay-change { color: $ink-soft; margin-top: .25rem; b { color: $ink; } }
+
+@media (max-width: 1100px) {
+    .pos { grid-template-columns: 1fr; }
+    .pos-cart { position: static; max-height: none; }
+    .pos-barcode { display: none; }
+}
+.pay-methods { display: flex; gap: .5rem; justify-content: center; margin-bottom: 1rem; }
+.pay-method { margin: 0; cursor: pointer; input { display: none; }
+    span { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem .9rem; border: 1px solid $line; border-radius: 12px; font-weight: 600; font-size: .88rem; }
+    input:checked + span { background: $roast-900; color: #fff; border-color: $roast-900; i { color: $crema; } }
+}

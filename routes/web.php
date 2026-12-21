@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn(): Redirector|RedirectResponse => redirect('/admin'));
 
-Auth::routes();
+Auth::routes(['register' => false]);
 
 /*
 |--------------------------------------------------------------------------
@@ -185,7 +185,7 @@ Route::prefix('admin')->middleware(['auth', 'locale'])->group(function (): void 
     ])->name('categories.move-products');
     Route::resource('categories', \App\Http\Controllers\Admin\CategoryController::class);
     Route::resource('customers', CustomerController::class)->middleware('permission:customers.view');
-    Route::resource('orders', OrderController::class)->middleware('permission:orders.view');
+    Route::resource('orders', OrderController::class)->only(['index', 'store'])->middleware('permission:orders.view');
     Route::resource('suppliers', SupplierController::class)->middleware('permission:suppliers.manage');
 
     // POS Cart
@@ -196,9 +196,8 @@ Route::prefix('admin')->middleware(['auth', 'locale'])->group(function (): void 
     Route::delete('/cart/empty', [CartController::class, 'empty']);
 
     // Purchases
-    Route::get('/purchases/data', [PurchaseController::class, 'data'])->name('purchases.data')->middleware('permission:purchases.manage');
-    Route::get('/purchases/{purchase}/receipt', [PurchaseController::class, 'receipt'])->name('purchases.receipt')->middleware('permission:purchases.manage');
-    Route::resource('purchases', PurchaseController::class)->middleware('permission:purchases.manage');
+    // Modul pembelian lama (Inventory\PurchaseController) dinonaktifkan: URL-nya bentrok dengan
+    // modul pembelian baru admin.purchases.* (Admin\PurchaseController) sehingga halaman Pembelian error.
 
     // Purchase Cart API
     Route::prefix('purchase-cart')->name('purchase-cart.')->group(function (): void {
@@ -221,7 +220,7 @@ Route::prefix('admin')->middleware(['auth', 'locale'])->group(function (): void 
 
     // Language Switch
     Route::get('/lang-switch/{lang}', function ($lang) {
-        $supportedLocales = ['en', 'es'];
+        $supportedLocales = ['id', 'en', 'es'];
 
         if (in_array($lang, $supportedLocales)) {
             session(['locale' => $lang]);
@@ -240,7 +239,7 @@ Route::prefix('admin')->middleware(['auth', 'locale'])->group(function (): void 
     // Manajemen Meja + QR Code
     Route::get('/tables/{table}/qr',             [TableController::class, 'qr'])->name('tables.qr');
     Route::post('/tables/{table}/regenerate-qr', [TableController::class, 'regenerateQr'])->name('tables.regenerate-qr');
-    Route::resource('tables', TableController::class)->middleware('permission:tables.view');
+    Route::resource('tables', TableController::class)->except('show')->middleware('permission:tables.view');
 
     // Kitchen Display System
     Route::prefix('kitchen')->name('kitchen.')->middleware('permission:kitchen.view')->group(function (): void {

@@ -13,19 +13,21 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
 {{-- Bootstrap 4 (dipakai app ini) --}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <style>
   :root {
-    --brand: #2E7D32;
-    --brand-dark: #1B5E20;
-    --brand-light: #E8F5E9;
+    --brand: #1d1714;
+    --brand-dark: #000000;
+    --brand-light: #fdf0d8;
   }
   * { -webkit-tap-highlight-color: transparent; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #f5f5f5;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f6f5f1;
     padding-bottom: 80px;
   }
   .topbar {

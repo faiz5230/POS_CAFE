@@ -38,6 +38,7 @@ class OrderController extends Controller
                     'customer_id' => $request->customer_id,
                     'user_id' => $request->user()->id,
                 ]);
+                $order->forceFill(['order_type' => 'takeaway'])->save();
 
                 // Get cart items
                 $cartItems = $request->user()->cart()->get();
@@ -54,6 +55,15 @@ class OrderController extends Controller
 
                 // Clear cart
                 $request->user()->cart()->detach();
+
+                // Total, status bayar, dan metode — agar ikut tutup kasir & laporan
+                $total = (float) $order->items()->get()->sum(fn ($i) => $i->price * $i->quantity);
+                $order->forceFill([
+                    'total' => $total,
+                    'payment_method' => $request->input('payment_method', 'cash'),
+                    'paid_at' => $request->amount >= $total ? now() : null,
+                    'paid_by' => $request->amount >= $total ? $request->user()->id : null,
+                ])->save();
 
                 // Create payment
                 $order->payments()->create([
@@ -106,7 +116,7 @@ class OrderController extends Controller
     private function createOrderItem(Order $order, $item): void
     {
         $order->items()->create([
-            'price' => $item->price * $item->pivot->quantity,
+            'price' => $item->price, // harga satuan (sama seperti pesanan meja)
             'quantity' => $item->pivot->quantity,
             'product_id' => $item->id,
         ]);

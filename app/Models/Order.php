@@ -107,10 +107,12 @@ class Order extends Model
      */
     public function total(): float
     {
-        if ($this->relationLoaded('items')) {
-            return (float) $this->items->sum('price');
+        // Kolom total diisi oleh kasir & pesanan meja (harga item = harga satuan)
+        if ((float) ($this->attributes['total'] ?? 0) > 0) {
+            return (float) $this->attributes['total'];
         }
-        return (float) $this->items()->sum('price');
+        $items = $this->relationLoaded('items') ? $this->items : $this->items()->get();
+        return (float) $items->sum(fn ($i) => $i->price * $i->quantity);
     }
 	public function table()
 	{

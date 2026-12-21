@@ -1,74 +1,57 @@
 @extends('layouts.auth')
-
-@section('css')
-
-<style>
-    .invalid-feedback {
-        display: block
-    }
-</style>
-@endsection
+@section('title', 'Masuk')
 
 @section('content')
-<p class="login-box-msg">Sign in to start your session</p>
+    <h2 class="auth-title">Masuk</h2>
+    <p class="auth-sub">Gunakan akun staf yang dibuat oleh admin.</p>
 
-<form action="{{ route('login') }}" method="post">
-    @csrf
-    <div class="form-group">
-
-        <div class="input-group">
-            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
-                placeholder="Email" value="{{ old('email') }}" required autocomplete="email" autofocus>
-            <div class="input-group-append">
-                <div class="input-group-text">
-                    <span class="fas fa-envelope"></span>
-                </div>
+    <form action="{{ route('login') }}" method="post" class="mt-4">
+        @csrf
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required autocomplete="email" autofocus>
+            @error('email')<span class="invalid-feedback d-block">{{ $message }}</span>@enderror
+        </div>
+        <div class="form-group">
+            <label for="password">Kata sandi</label>
+            <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror" required autocomplete="current-password">
+            @error('password')<span class="invalid-feedback d-block">{{ $message }}</span>@enderror
+        </div>
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
+                <label class="custom-control-label font-weight-normal" for="remember">Ingat saya</label>
             </div>
+            @if (Route::has('password.request') && !config('app.demo'))
+                <a href="{{ route('password.request') }}" class="small">Lupa kata sandi?</a>
+            @endif
         </div>
-        @error('email')
-        <span class="invalid-feedback" role="alert">
-            <strong>{{ $message }}</strong>
-        </span>
-        @enderror
-    </div>
-    <div class="form-group">
+        <button type="submit" class="btn btn-dark btn-lg btn-block">Masuk</button>
+    </form>
 
-        <div class="input-group">
-            <input type="password" class="form-control @error('password') is-invalid @enderror" placeholder="Password"
-                name="password" required autocomplete="current-password">
-            <div class="input-group-append">
-                <div class="input-group-text">
-                    <span class="fas fa-lock"></span>
-                </div>
-            </div>
+    @if(config('app.demo'))
+        <div class="demo-login">
+            <p class="demo-login-title">Coba langsung sebagai</p>
+            @foreach(\App\Support\Demo::ACCOUNTS as $a)
+                <form method="POST" action="{{ route('login') }}">
+                    @csrf
+                    <input type="hidden" name="email" value="{{ $a['email'] }}">
+                    <input type="hidden" name="password" value="{{ \App\Support\Demo::PASSWORD }}">
+                    <button class="demo-login-btn">
+                        <span class="demo-login-icon"><i class="fas {{ $a['icon'] }}"></i></span>
+                        <span><b>{{ $a['label'] }}</b><small>{{ $a['note'] }}</small></span>
+                        <i class="fas fa-arrow-right ml-auto"></i>
+                    </button>
+                </form>
+            @endforeach
+            @if($table = \App\Models\Table::where('is_active', true)->orderBy('id')->first())
+                <a href="{{ url('/order/'.$table->qr_token) }}" class="demo-login-btn demo-login-guest">
+                    <span class="demo-login-icon"><i class="fas fa-qrcode"></i></span>
+                    <span><b>Pelanggan di meja</b><small>Pesan dari HP seperti setelah scan QR {{ $table->name }}</small></span>
+                    <i class="fas fa-arrow-right ml-auto"></i>
+                </a>
+            @endif
+            <p class="demo-login-note">Data demo kembali seperti semula setiap malam pukul 02.00 WIB.</p>
         </div>
-        @error('password')
-        <span class="invalid-feedback" role="alert">
-            <strong>{{ $message }}</strong>
-        </span>
-        @enderror
-    </div>
-    <div class="row">
-        <div class="col-8">
-            <div class="icheck-primary">
-                <input type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-                <label for="remember">
-                    Remember Me
-                </label>
-            </div>
-        </div>
-        <!-- /.col -->
-        <div class="col-4">
-            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
-        </div>
-        <!-- /.col -->
-    </div>
-</form>
-
-<p class="mb-1">
-    <a href="{{ route('password.request') }}">I forgot my password</a>
-</p>
-<p class="mb-0">
-    <a href="{{ route('register')}}" class="text-center">Register a new membership</a>
-</p>
+    @endif
 @endsection

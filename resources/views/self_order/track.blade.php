@@ -10,7 +10,7 @@
     padding: 16px;
   }
   .order-header {
-    background: linear-gradient(135deg, #1976D2, #42a5f5);
+    background: linear-gradient(135deg, #3a2f28, #1d1714);
     color: #fff;
     padding: 20px;
     border-radius: 14px;
@@ -47,7 +47,7 @@
     overflow: hidden;
   }
   .progress-summary .progress-bar {
-    background: linear-gradient(90deg, #4caf50, #66bb6a);
+    background: linear-gradient(90deg, #f4a62a, #f7bf5c);
     transition: width 0.5s ease;
   }
   .progress-summary .pct {
@@ -147,7 +147,7 @@
   }
 
   .all-done-banner {
-    background: linear-gradient(135deg, #4caf50, #66bb6a);
+    background: linear-gradient(135deg, #2e9e6a, #3db57d);
     color: #fff;
     padding: 20px;
     border-radius: 12px;
@@ -248,7 +248,7 @@
       <div style="font-size: 13px; opacity: 0.9; margin-top: 4px;">Selamat menikmati 😊</div>
     </div>
   @elseif($allReady)
-    <div class="all-done-banner" style="background: linear-gradient(135deg, #f57c00, #ffa726);">
+    <div class="all-done-banner" style="background: linear-gradient(135deg, #e08e12, #f4a62a);">
       <div class="icon">🔔</div>
       <div style="font-size: 18px; font-weight: 700;">Semua Pesanan Siap!</div>
       <div style="font-size: 13px; opacity: 0.9; margin-top: 4px;">Tunggu sebentar, akan segera diantar.</div>

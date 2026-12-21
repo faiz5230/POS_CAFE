@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="utf-8">
@@ -12,11 +12,12 @@
     <!-- overlayScrollbars -->
     <!-- <link rel="stylesheet" href="{{ asset('css/app.css') }}"> -->
     <!-- Google Font: Source Sans Pro -->
-    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+    
 
 
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     @yield('css')
+    @stack('styles')
     <script>
         window.APP = <?php echo json_encode([
                             'currency_symbol' => config('settings.currency_symbol'),
@@ -49,6 +50,9 @@
 
             <!-- Main content -->
             <section class="content">
+                @if(config('app.demo'))
+                    <div class="demo-banner"><i class="fas fa-flask"></i><span><b>Mode demo.</b> Silakan coba semua fitur. Data kembali seperti semula setiap malam pukul 02.00 WIB. Ganti kata sandi dan hapus akun demo dinonaktifkan.</span></div>
+                @endif
                 @include('layouts.partials.alert.success')
                 @include('layouts.partials.alert.error')
                 @yield('content')

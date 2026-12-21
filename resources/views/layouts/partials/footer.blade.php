@@ -1,6 +1,4 @@
-<footer class="main-footer">
-    <div class="float-right d-none d-sm-block">
-      <b>{{ __('common.Version') }}</b> 3.0.3
-    </div>
-    <strong>{{ __('common.Copyright') }} &copy; {{ date('Y') }} <a href="http://github.com/faiz5230">F41Z</a>.</strong> {{ __('common.all_reserved') }}
-  </footer>
+<footer class="main-footer d-flex justify-content-between">
+    <span>&copy; {{ date('Y') }} {{ config('app.name') }}</span>
+    <span class="d-none d-sm-inline">{{ __('common.Version') }} 3.1</span>
+</footer>

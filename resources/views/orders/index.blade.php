@@ -3,25 +3,25 @@
 @section('title', __('order.Orders_List'))
 @section('content-header', __('order.Orders_List'))
 @section('content-actions')
-    <a href="{{route('cart.index')}}" class="btn btn-primary">{{ __('cart.title') }}</a>
+    <a href="{{route('cart.index')}}" class="btn btn-primary"><i class="fas fa-cash-register mr-1"></i> Buka kasir</a>
 @endsection
 @section('content')
 
     <div class="card">
         <div class="card-body">
             <div class="row">
-                <div class="col-md-7"></div>
-                <div class="col-md-5">
+                <div class="col-md-5"></div>
+                <div class="col-md-7">
                     <form action="{{route('orders.index')}}">
                         <div class="row">
-                            <div class="col-md-5">
+                            <div class="col-md-4">
                                 <input type="date" name="start_date" class="form-control" value="{{request('start_date')}}" />
                             </div>
-                            <div class="col-md-5">
+                            <div class="col-md-4">
                                 <input type="date" name="end_date" class="form-control" value="{{request('end_date')}}" />
                             </div>
-                            <div class="col-md-2">
-                                <button class="btn btn-outline-primary" type="submit">{{ __('order.submit') }}</button>
+                            <div class="col-md-4">
+                                <button class="btn btn-dark btn-block" type="submit"><i class="fas fa-filter mr-1"></i>{{ __('order.submit') }}</button>
                             </div>
                         </div>
                     </form>
@@ -50,8 +50,8 @@
                     <tr>
                         <td>{{$order->id}}</td>
                         <td>{{$order->getCustomerName()}}</td>
-                        <td>{{ config('settings.currency_symbol') }} {{number_format($orderTotal, 2)}}</td>
-                        <td>{{ config('settings.currency_symbol') }} {{number_format($orderReceived, 2)}}</td>
+                        <td>{{ config('settings.currency_symbol') }} {{number_format($orderTotal, 0, ',', '.')}}</td>
+                        <td>{{ config('settings.currency_symbol') }} {{number_format($orderReceived, 0, ',', '.')}}</td>
                         <td>
                             @if($orderReceived == 0)
                                 <span class="badge badge-danger">{{ __('order.Not_Paid') }}</span>
@@ -61,8 +61,8 @@
                                 <span class="badge badge-success">{{ __('order.Paid') }}</span>
                             @endif
                         </td>
-                        <td>{{config('settings.currency_symbol')}} {{number_format($orderRemaining, 2)}}</td>
-                        <td>{{$order->created_at}}</td>
+                        <td>{{config('settings.currency_symbol')}} {{number_format($orderRemaining, 0, ',', '.')}}</td>
+                        <td class="text-nowrap">{{ $order->created_at->locale('id')->translatedFormat('j M Y, H.i') }}</td>
                         <td>
                             <button
                                 class="btn btn-sm btn-secondary btnShowInvoice"
@@ -74,7 +74,7 @@
                                 data-received="{{ $orderReceived }}"
                                 data-items='@json($order->items)'
                                 data-created-at="{{ $order->created_at }}">
-                                <ion-icon size="small" name="eye"></ion-icon>
+                                <i class="fas fa-receipt"></i> Struk
                             </button>
 
                             @if($orderRemaining > 0)
@@ -83,7 +83,7 @@
                                         data-target="#partialPaymentModal"
                                         data-order-id="{{ $order->id }}"
                                         data-remaining-amount="{{ $orderRemaining }}">
-                                    Pay Partial
+                                    Terima bayar
                                 </button>
                             @endif
                         </td>
@@ -94,8 +94,8 @@
                 <tr>
                     <th></th>
                     <th></th>
-                    <th>{{ config('settings.currency_symbol') }} {{ number_format($total, 2) }}</th>
-                    <th>{{ config('settings.currency_symbol') }} {{ number_format($receivedAmount, 2) }}</th>
+                    <th>{{ config('settings.currency_symbol') }} {{ number_format($total, 0, ',', '.') }}</th>
+                    <th>{{ config('settings.currency_symbol') }} {{ number_format($receivedAmount, 0, ',', '.') }}</th>
                     <th></th>
                     <th></th>
                     <th></th>
@@ -128,8 +128,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Submit Payment</button>
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan pembayaran</button>
                     </div>
                 </form>
             </div>
@@ -153,7 +153,7 @@
                     <!-- Dynamic content will be inserted here -->
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>

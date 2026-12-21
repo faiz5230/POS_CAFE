@@ -15,6 +15,7 @@ class Cart extends Component {
             search: "",
             customer_id: "",
             translations: {},
+            activeCat: "all",
         };
 
         this.loadCart = this.loadCart.bind(this);
@@ -133,13 +134,13 @@ class Cart extends Component {
             .post("/admin/cart/change-qty", { product_id, quantity: qty })
             .then((res) => {})
             .catch((err) => {
-                Swal.fire("Error!", err.response.data.message, "error");
+                Swal.fire("Tidak bisa", err.response?.data?.message || "Gagal mengubah jumlah", "warning");
+                this.loadCart();
             });
     }
 
     getTotal(cart) {
-        const total = cart.map((c) => c.pivot.quantity * c.price);
-        return sum(total).toFixed(2);
+        return sum(cart.map((c) => c.pivot.quantity * c.price));
     }
     handleClickDelete(product_id) {
         axios
@@ -212,184 +213,153 @@ class Cart extends Component {
         this.setState({ customer_id: event.target.value });
     }
     handleClickSubmit() {
+        const total = this.getTotal(this.state.cart);
+        if (!total) return;
+        const quick = [...new Set([total, Math.ceil(total / 10000) * 10000, Math.ceil(total / 50000) * 50000, 100000].filter((v) => v >= total))].slice(0, 4);
         Swal.fire({
-            title: this.state.translations["received_amount"],
-            input: "text",
-            inputValue: this.getTotal(this.state.cart),
-            cancelButtonText: this.state.translations["cancel_pay"],
+            title: "Terima pembayaran",
+            html: `<div class="pay-total">${rupiah(total)}</div>
+                   <div class="pay-methods">${[["cash", "Tunai", "fa-money-bill-wave"], ["qris", "QRIS", "fa-qrcode"], ["debit", "Kartu debit", "fa-credit-card"]].map(([v, l, ic], i) => `<label class="pay-method"><input type="radio" name="pm" value="${v}" ${i === 0 ? "checked" : ""}><span><i class="fas ${ic}"></i>${l}</span></label>`).join("")}</div>
+                   <div class="pay-quick">${quick.map((v, i) => `<button type="button" class="pay-chip" data-v="${v}">${i === 0 ? "Uang pas" : rupiah(v)}</button>`).join("")}</div>
+                   <input id="pay-amount" class="swal2-input pay-input" inputmode="numeric" value="${total}">
+                   <div id="pay-change" class="pay-change"></div>`,
             showCancelButton: true,
-            confirmButtonText: this.state.translations["confirm_pay"],
+            cancelButtonText: "Batal",
+            confirmButtonText: "Simpan pembayaran",
             showLoaderOnConfirm: true,
-            preConfirm: (amount) => {
+            didOpen: (el) => {
+                const input = el.querySelector("#pay-amount");
+                const change = el.querySelector("#pay-change");
+                const update = () => {
+                    const v = Number(String(input.value).replace(/[^0-9]/g, "")) || 0;
+                    change.innerHTML = v >= total ? `Kembalian <b>${rupiah(v - total)}</b>` : `Kurang <b>${rupiah(total - v)}</b> (dicatat sebagai bayar sebagian)`;
+                };
+                el.querySelectorAll(".pay-chip").forEach((b) => b.addEventListener("click", () => { input.value = b.dataset.v; update(); }));
+                input.addEventListener("input", update);
+                update();
+                input.select();
+            },
+            preConfirm: () => {
+                const amount = Number(String(document.getElementById("pay-amount").value).replace(/[^0-9]/g, "")) || 0;
+                const payment_method = (document.querySelector("input[name=pm]:checked") || {}).value || "cash";
                 return axios
-                    .post("/admin/orders", {
-                        customer_id: this.state.customer_id,
-                        amount,
-                    })
-                    .then((res) => {
-                        this.loadCart();
-                        return res.data;
-                    })
-                    .catch((err) => {
-                        Swal.showValidationMessage(err.response.data.message);
-                    });
+                    .post("/admin/orders", { customer_id: this.state.customer_id, amount, payment_method })
+                    .then((res) => { this.loadCart(); this.loadProducts(); return { amount }; })
+                    .catch((err) => { Swal.showValidationMessage(err.response?.data?.message || "Gagal menyimpan"); });
             },
             allowOutsideClick: () => !Swal.isLoading(),
         }).then((result) => {
             if (result.value) {
-                //
+                const kembali = result.value.amount - total;
+                Swal.fire({ icon: "success", title: "Pembayaran tersimpan", html: kembali > 0 ? `Kembalian <b>${rupiah(kembali)}</b>` : "", timer: 2200, showConfirmButton: false });
             }
         });
     }
     render() {
-        const { cart = [], products = [], customers = [], barcode = "", translations = {} } = this.state;
+        const { cart, products, customers, barcode, activeCat } = this.state;
+        const cats = [];
+        products.forEach((p) => { if (p.category && !cats.find((c) => c.id === p.category.id)) cats.push(p.category); });
+        cats.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.name.localeCompare(b.name));
+        const shown = products
+            .filter((p) => p.status !== false && p.status !== 0)
+            .filter((p) => activeCat === "all" || (p.category && p.category.id === activeCat))
+            .sort((a, b) => (a.category?.sort_order ?? 99) - (b.category?.sort_order ?? 99) || a.name.localeCompare(b.name));
+        const total = this.getTotal(cart);
+        const items = sum(cart.map((c) => Number(c.pivot.quantity) || 0));
         return (
-            <div className="row">
-                <div className="col-md-6 col-lg-4">
-                    <div className="row mb-2">
-                        <div className="col">
-                            <form onSubmit={this.handleScanBarcode}>
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder={translations["scan_barcode"] || "Scan Barcode"}
-                                    value={barcode}
-                                    onChange={this.handleOnChangeBarcode}
-                                />
-                            </form>
+            <div className="pos">
+                <section className="pos-menu">
+                    <div className="pos-toolbar">
+                        <div className="pos-search">
+                            <i className="fas fa-magnifying-glass"></i>
+                            <input type="search" placeholder="Cari menu, tekan Enter" onChange={this.handleChangeSearch} onKeyDown={this.handleSeach} />
                         </div>
-                        <div className="col">
-                            <select
-                                className="form-control"
-                                onChange={this.setCustomerId}
-                            >
-                                <option value="">
-                                    {translations["general_customer"] || "General Customer"}
-                                </option>
-                                {customers.map((cus) => (
-                                    <option
-                                        key={cus.id}
-                                        value={cus.id}
-                                    >{`${cus.first_name} ${cus.last_name}`}</option>
-                                ))}
-                            </select>
-                        </div>
+                        <form onSubmit={this.handleScanBarcode} className="pos-barcode">
+                            <i className="fas fa-barcode"></i>
+                            <input type="text" placeholder="Scan barcode" value={barcode} onChange={this.handleOnChangeBarcode} />
+                        </form>
                     </div>
-                    <div className="user-cart">
-                        <div className="card">
-                            <table className="table table-striped">
-                                <thead>
-                                <tr>
-                                    <th>{translations["product_name"] || "Product"}</th>
-                                    <th>{translations["quantity"] || "Qty"}</th>
-                                    <th className="text-right">
-                                        {translations["price"] || "Price"}
-                                    </th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {cart.map((c) => (
-                                    <tr key={c.id}>
-                                        <td>{c.name}</td>
-                                        <td>
-                                            <input
-                                                type="text"
-                                                className="form-control form-control-sm qty"
-                                                value={c.pivot.quantity}
-                                                onChange={(event) =>
-                                                    this.handleChangeQty(
-                                                        c.id,
-                                                        event.target.value
-                                                    )
-                                                }
-                                            />
-                                            <button
-                                                className="btn btn-danger btn-sm"
-                                                onClick={() =>
-                                                    this.handleClickDelete(
-                                                        c.id
-                                                    )
-                                                }
-                                            >
-                                                <i className="fas fa-trash"></i>
-                                            </button>
-                                        </td>
-                                        <td className="text-right">
-                                            {window.APP.currency_symbol}{" "}
-                                            {(
-                                                c.price * c.pivot.quantity
-                                            ).toFixed(2)}
-                                        </td>
-                                    </tr>
-                                ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div className="row">
-                        <div className="col">{translations["total"] || "Total"}:</div>
-                        <div className="col text-right">
-                            {window.APP.currency_symbol} {this.getTotal(cart)}
-                        </div>
-                    </div>
-                    <div className="row">
-                        <div className="col">
-                            <button
-                                type="button"
-                                className="btn btn-danger btn-block"
-                                onClick={this.handleEmptyCart}
-                                disabled={!cart.length}
-                            >
-                                {translations["cancel"] || "Cancel"}
+                    <div className="pos-chips" role="tablist">
+                        <button className={"pos-chip" + (activeCat === "all" ? " active" : "")} onClick={() => this.setState({ activeCat: "all" })}>Semua <span>{products.length}</span></button>
+                        {cats.map((c) => (
+                            <button key={c.id} className={"pos-chip" + (activeCat === c.id ? " active" : "")} onClick={() => this.setState({ activeCat: c.id })}>
+                                {c.icon ? c.icon + " " : ""}{c.name} <span>{products.filter((p) => p.category?.id === c.id).length}</span>
                             </button>
-                        </div>
-                        <div className="col">
-                            <button
-                                type="button"
-                                className="btn btn-primary btn-block"
-                                disabled={!cart.length}
-                                onClick={this.handleClickSubmit}
-                            >
-                                {translations["checkout"] || "Checkout"}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div className="col-md-6 col-lg-8">
-                    <div className="mb-2">
-                        <input
-                            type="text"
-                            className="form-control"
-                            placeholder={(translations["search_product"] || "Search Product") + "..."}
-                            onChange={this.handleChangeSearch}
-                            onKeyDown={this.handleSeach}
-                        />
-                    </div>
-                    <div className="order-product">
-                        {products.map((p) => (
-                            <div
-                                onClick={() => this.addProductToCart(p.barcode)}
-                                key={p.id}
-                                className="item"
-                            >
-                                <img src={p.image_url} alt="" />
-                                <h5
-                                    style={
-                                        window.APP.warning_quantity > p.quantity
-                                            ? { color: "red" }
-                                            : {}
-                                    }
-                                >
-                                    {p.name}({p.quantity})
-                                </h5>
-                            </div>
                         ))}
                     </div>
-                </div>
+                    <div className="pos-grid">
+                        {shown.map((p) => {
+                            const low = Number(window.APP.warning_quantity || 5) > p.quantity;
+                            const out = p.quantity <= 0;
+                            const inCart = cart.find((c) => c.id === p.id);
+                            return (
+                                <button key={p.id} className={"pos-tile" + (out ? " out" : "") + (inCart ? " in-cart" : "")} disabled={out} onClick={() => this.addProductToCart(p.barcode)}>
+                                    <span className="pos-tile-art" style={{ "--tone": p.category?.color || "#a1887f" }}>
+                                        {p.image ? <img src={p.image_url} alt="" loading="lazy" /> : <i className={"fas " + iconFor(p.category?.slug)}></i>}
+                                        {inCart && <span className="pos-tile-qty">{inCart.pivot.quantity}</span>}
+                                    </span>
+                                    <span className="pos-tile-name">{p.name}</span>
+                                    <span className="pos-tile-meta">
+                                        <b>{rupiah(p.price)}</b>
+                                        <small className={low ? "low" : ""}>{out ? "Habis" : "Stok " + p.quantity}</small>
+                                    </span>
+                                </button>
+                            );
+                        })}
+                        {!shown.length && <p className="pos-empty">Menu tidak ditemukan.</p>}
+                    </div>
+                </section>
+
+                <aside className="pos-cart">
+                    <div className="pos-cart-head">
+                        <div>
+                            <h2>Pesanan baru</h2>
+                            <small>{items ? items + " item" : "Belum ada item"}</small>
+                        </div>
+                        {!!cart.length && <button className="pos-link" onClick={this.handleEmptyCart}>Kosongkan</button>}
+                    </div>
+                    <label className="pos-customer">
+                        <i className="fas fa-user"></i>
+                        <select onChange={this.setCustomerId} value={this.state.customer_id}>
+                            <option value="">Pelanggan umum</option>
+                            {customers.map((cus) => (<option key={cus.id} value={cus.id}>{`${cus.first_name} ${cus.last_name || ""}`}</option>))}
+                        </select>
+                    </label>
+                    <ul className="pos-lines">
+                        {cart.map((c) => (
+                            <li key={c.id}>
+                                <span className="pos-line-name"><b>{c.name}</b><small>{rupiah(c.price)}</small></span>
+                                <span className="pos-stepper">
+                                    <button aria-label="Kurangi" onClick={() => c.pivot.quantity > 1 ? this.handleChangeQty(c.id, Number(c.pivot.quantity) - 1) : this.handleClickDelete(c.id)}><i className={"fas " + (c.pivot.quantity > 1 ? "fa-minus" : "fa-trash-can")}></i></button>
+                                    <input value={c.pivot.quantity} inputMode="numeric" onChange={(e) => this.handleChangeQty(c.id, e.target.value.replace(/[^0-9]/g, ""))} />
+                                    <button aria-label="Tambah" onClick={() => this.handleChangeQty(c.id, Number(c.pivot.quantity) + 1)}><i className="fas fa-plus"></i></button>
+                                </span>
+                                <span className="pos-line-total">{rupiah(c.price * c.pivot.quantity)}</span>
+                            </li>
+                        ))}
+                        {!cart.length && (
+                            <li className="pos-lines-empty"><i className="fas fa-mug-hot"></i><span>Pilih menu di kiri untuk memulai pesanan.</span></li>
+                        )}
+                    </ul>
+                    <div className="pos-total">
+                        <span>Total</span>
+                        <b>{rupiah(total)}</b>
+                    </div>
+                    <button className="pos-pay" disabled={!cart.length} onClick={this.handleClickSubmit}>
+                        <i className="fas fa-wallet"></i> Bayar {cart.length ? rupiah(total) : ""}
+                    </button>
+                </aside>
             </div>
         );
     }
+}
+
+function rupiah(v) {
+    return "Rp " + Math.round(Number(v) || 0).toLocaleString("id-ID");
+}
+
+function iconFor(slug) {
+    return { coffee: "fa-mug-hot", drink: "fa-glass-water", food: "fa-bowl-food", dessert: "fa-cake-candles", snack: "fa-cookie-bite" }[slug] || "fa-utensils";
 }
 
 export default Cart;
