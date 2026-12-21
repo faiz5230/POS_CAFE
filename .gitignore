@@ -28,3 +28,5 @@ yarn-error.log
 *.bak
 *.bak.*
 .github/workflows/
+*.zip
+laravel-pos.zip
